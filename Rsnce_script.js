@@ -416,6 +416,8 @@ applySidebar();   // at the start it is hidden
 // the lyrics of every song (shown in the right sidebar)
 const lyricsBox = document.getElementById("lyrics-box");
 
+//{ time: 0,  text: " ", romaji: " ", en: " "},
+
 const lyricsData = {
     "AllForOne.mp3": [
         { time: 9.3,  text: "Ooh" },
@@ -1125,6 +1127,98 @@ const lyricsData = {
         { time: 173.64,  text: "Dose, give me, give me"},
         { time: 181.83,  text: "Dose, give me, give me"},
         { time: 185.77,  text: "Don't stop it music, darling"},
+     ],
+
+     "Bling-Bang-Bang-Born.mp3":[
+        //Intro
+        { time: 0,  text: "Yeah, boy"},
+
+        { time: 0,  text: "チート、gifted, 荒技、wanted", romaji:"Chiito, gifted, arawaza, wanted", en:"Cheating, gifted, rough techniques, wanted"},
+        { time: 0,  text: "禁忌、禁じ手、明らか盲点 ", romaji: "Kinki, kinjite, akiraka mouten", en: "Contraindications, prohibitions, clearly a blind spot"},
+        { time: 0,  text: "反則、異次元、この世の中のもんでは無 いです", romaji: "Hansoku, ijigen, kono yo no mon de wa nai desu", en: "Violation, different dimension, it's totally out-of-this-world"},
+        { time: 0,  text: "無理ゲー、それ聞いてないって", romaji: "Muri gee, sore kiitenai tte", en: "Impossible game; I never signed up for this with my name"},
+        { time: 0,  text: "Ayy, ライバル口を揃えて", romaji: "Ayy, raibaru kuchi wo soroete", en: "Ay, my rivals are all telling me"},
+        { time: 0,  text: "Wow, ライバル口を揃えて", romaji: "Wow, raibaru kuchi wo soroete", en: "Wow, my rivals are all telling me"},
+        { time: 0,  text: "バグで、まぐれ、認めねーゼッテー", romaji: "Bagu de, magure, mitomenee zettee", en: "Error struck, pure luck, never gonna admit"},
+        { time: 0,  text: "マジで？コレおま 全部生身で？", romaji: "Maji de? Kore wo ma Zenbu namami de?", en: "Seriously? You're doing all of this… all brawn?"},
+
+        //Interlude
+        { time: 0,  text: "(music)"},
+        { time: 0,  text: "It's 生身 it's 生身 yeah, yeah, yeah, yeah ", romaji: "It's namami, it's namami, yeah-yeah-yeah-yeah", en: "It's brawn, it's brawn, yeah-yeah-yeah-yeah"},
+        { time: 0,  text: "Bling-bang-bang, bling-bang-bang-born"},
+        { time: 0,  text: "Bling-bang-bang, bling-bang-bang-born"},
+
+
+        { time: 0,  text: "実力を発揮し切る前に", romaji: "Jitsuryoku wo hakki shikiru mae ni", en: "Before I show them my true ability"},
+        { time: 0,  text: "相手の方がバックれてくらしい", romaji: "Aite no hou ga bakkurete kurashii", en: "My enemies run away without using their capability"},
+        { time: 0,  text: "上がり切るハードル very happy", romaji: "Agarikiru haadoru very happy", en: "Raising the bar makes me vеry happy"},
+        { time: 0,  text: "あきらかにダントツでピカイチ", romaji: "Akiraka ni dantotsu de pikaichi", en: "Cause I'm outstanding, absolutely at No. 1"},
+        { time: 0,  text: "相変わらず脱皮してる毎日 (Bling, bling, bling)", romaji: "Aika warazu dappi shiteru mainichi (Bling, bling, bling)", en: "As always, I upgrade mysеlf every day (Bling, bling, bling)"},
+        { time: 0,  text: "誰の七光も要らないお前の ice より icy (Icy)", romaji: "Dare no nanahikari mo iranai omae no ice yori icy (Icy)", en: "Don’t need anyone’s support cause I'm icier than your ice (Icy)"},
+        { time: 0,  text: "俺、パッと見出来ない事ばっかりだけど very happy", romaji: "Ore, patto mi dekinai koto bakkari da kedo very happy", en: "Might seem useless at first, but still, I'm very happy"},
+        { time: 0,  text: "あ、キレてる 呆れてる周り", romaji: "Aa, kiretеru, akireteru mawari", en: "I’m crazed…My crew is fed up"},
+        { time: 0,  text: "恵まれてる家族友達 (Happy)", romaji: "Megu marеteru kazoku tomodachi (Happy)", en: "Blessed with great family and friends (Happy)"},
+        { time: 0,  text: "もう反則的立ち位置、皆俺に任せとけば良い (Bang-bang-bang)", romaji: "Mou hansoku teki tachiichi, mina ore ni makase tokeba ii (Bang-bang-bang)", en: "I'm illegally invincible, so guys, let me be in charge (Bang-bang-bang)"},
+        { time: 0,  text: "教科書に無い、問題集に無い", romaji: "Kyoukasho ni nai, mondaishuu ni nai", en: "You won't find them in any textbooks or drill books"},
+        { time: 0,  text: "超 badな呪[まじな]い listen", romaji: "Chou bad na majinai, listen", en: "My words are a curse with truly BAD looks, listen"},
+
+        //Pre-Chorus
+        { time: 0,  text: "鏡よ鏡答えちゃって", romaji: "Kagami yo kagami kotaechatte", en: "Mirror, mirror, on the wall, just answer me"},
+        { time: 0,  text: "Who's the best? I'm the best! Oh, yeah"},
+        { time: 0,  text: "生身のまま行けるとこまで", romaji: "Namami no mama ikeru toko made", en: "I’m gonna go with just brawn"},
+        { time: 0,  text: "To the next, to the 1番上", romaji: "To the next, to the ichiban ue", en: "To the next, to the top of the world"},
+
+        //Chorus
+        { time: 0,  text: "Now singin' bling-bang-bang, bling-bang-bang, bling-bang-bang-born"},
+        { time: 0,  text: "(Now singin') bling-bang-bang, bling-bang-bang, bling-bang-bang-born"},
+        { time: 0,  text: "(Now singin') bling-bang-bang, bling-bang-bang, bling-bang-bang-born"},
+        { time: 0,  text: "To the next, to the 1番上", romaji: "To the next, to the ichiban ue", en: "To the next, to the top of the world"},
+
+        //Post-Chorus
+        { time: 0,  text: "Ayy, day 俺のままで居るだけで超 flex", romaji: "Ey-day, ore no mama de iru dake de chou flex", en: "Ey-day, just staying the way I am, extremely flex"},
+        { time: 0,  text: "Ayy, day 誰も口を挟めない (Don't test)", romaji: "Ey-day, daremo kuchi wo hasamenai (Don't test)", en: "Ey-day, no one in this world can interrupt me (Don't test)"},
+        { time: 0,  text: "Ayy, day 俺のままで居るだけで超 flex", romaji: "Ey-day, ore no mama de iru dake de chou flex", en: "Ey-day, just staying the way I am, extremely flex"},
+        { time: 0,  text: "Ayy, day 誰も口を挟ませない (Don't test)", romaji: "Ey-day, daremo kuchi wo hasamasenai (Don't test)", en: "Ey-day, no one in this world can interrupt me (Don't test)"},
+
+        //Verse 3
+        { time: 0,  text: "Yeah, yeah, yeah"},
+        { time: 0,  text: "学歴も無い前科も無い余裕で bling-bling", romaji: "Gakureki mo nai zenka mo nai yoyuu de bling-bling", en: "No academic background, no criminal records It's a piece of cake; bling-bling"},
+        { time: 0,  text: "この存在自体が文化財な脳味噌 bling-bling", romaji: "Kono sonzai jitai ga bunkazai na noumiso bling-bling", en: "My brain, no need to explain itself is a cultural heritage; bling-bling"},
+        { time: 0,  text: "高級車は買える免許は無い愛車 green, green", romaji: "Koukyuusha wa kaeru menkyo wa nai aisha green, green", en: "I can afford luxury cars without a driver's license my car is green, green"},
+        { time: 0,  text: "全国各地揺らす逸品", romaji: "Zenkoku kakuchi yurasu ippin", en: "My masterpieces shake every region of the country"},
+        { time: 0,  text: "このベロが bling-bling", romaji: "Kono bero ga bling-bling", en: "This tongue is my weapon; bling-bling"},
+        { time: 0,  text: "バレットなら満タン", romaji: "Baretto nara mantan", en: "My bullet, of course, is fully loaded"},
+        { time: 0,  text: "関西訛り生身のコトダマ", romaji: "Kansai namari namami no kotodama", en: "My words are Kansai accent-coated; they have raw power-coded"},
+        { time: 0,  text: "音楽、幸運、勝利の女神、今宵も三股 bang-bang", romaji: "Ongaku, kouun, shouri no megami, koyoi mo sanmata bang-bang", en: "Music, fortune, goddess of victory, Every night I cheat with all three, bang-bang"},
+        { time: 0,  text: "漫画みたいな輩とまんまで張りあえてしまってる漫画", romaji: "Manga mitai na yakara to manma de hariaete shimatteru manga", en: "I'm the man who can compete with guys Who totally look like characters from a manga"},
+        { time: 0,  text: "圧倒的チカラこの頭と口から", romaji: "Attou teki chikara kono atama to kuchi kara", en: "Absolute power that flows from my head and my mouth blows your mind"},
+        { time: 0,  text: "この身体 tattoo は入って無い", romaji: "Kono karada tattoo wa haittenai", en: "No tattoos on my body, none"},
+        { time: 0,  text: "このツラに傷もついて無い", romaji: "Kono tsura ni kizu mo tsuitenai", en: "No scars or scratches on my face, none"},
+        { time: 0,  text: "繰り返しやらかしてくダメージが", romaji: "Kurikaeshi yarakashiteku dameeji ga", en: "Damages repeated throughout the years"},
+        { time: 0,  text: "イカつい年輪を刻む皺", romaji: "Ikatsui nenrin wo kizamu shiwa", en: "They carve deep wrinkles and prove my careers"},
+        { time: 0,  text: "Bling-bang-bang, bling-bang-bang, bling-bang-bang-born"},
+        { time: 0,  text: "俺のままで bling して bang して bang する為に born して来たニッポン", romaji: "Ore no mama de bling shite, bang shite, bang suru tame ni born shite kita nippon", en: "I bling and bang just the way I am; I was born to bang here in Japan"},
+        { time: 0,  text: "Ay!"},
+
+       //Pre-Chorus
+        { time: 0,  text: "鏡よ鏡答えちゃって", romaji: "Kagami yo kagami kotaechatte", en: "Mirror, mirror, on the wall, just answer me"},
+        { time: 0,  text: "Who's the best? I'm the best! Oh, yeah"},
+        { time: 0,  text: "生身のまま行けるとこまで", romaji: "Namami no mama ikeru toko made", en: "I’m gonna go with just brawn"},
+        { time: 0,  text: "To the next, to the 1番上", romaji: "To the next, to the ichiban ue", en: "To the next, to the top of the world"},
+
+        //Chorus
+        { time: 0,  text: "Now singin' bling-bang-bang, bling-bang-bang, bling-bang-bang-born"},
+        { time: 0,  text: "(Now singin') bling-bang-bang, bling-bang-bang, bling-bang-bang-born"},
+        { time: 0,  text: "(Now singin') bling-bang-bang, bling-bang-bang, bling-bang-bang-born"},
+        { time: 0,  text: "To the next, to the 1番上", romaji: "To the next, to the ichiban ue", en: "To the next, to the top of the world"},
+
+        //Refrain
+        { time: 0,  text: "Ayy, day 俺のままで居るだけで超 flex", romaji: "Ey-day, ore no mama de iru dake de chou flex", en: "Ey-day, just staying the way I am, extremely flex"},
+        { time: 0,  text: "Ayy, day 誰も口を挟めない (Don't test)", romaji: "Ey-day, daremo kuchi wo hasamenai (Don't test)", en: "Ey-day, no one in this world can interrupt me (Don't test)"},
+        { time: 0,  text: "Ayy, day 俺のままで居るだけで超 flex", romaji: "Ey-day, ore no mama de iru dake de chou flex", en: "Ey-day, just staying the way I am, extremely flex"},
+        { time: 0,  text: "Ayy, day 誰も口を挟ませない (Don't test)", romaji: "Ey-day, daremo kuchi wo hasamasenai (Don't test)", en: "Ey-day, no one in this world can interrupt me (Don't test)"},
+
+        { time: 0,  text: "(music)"},
      ],
 
      "UnfinishedJourney.mp3": [
