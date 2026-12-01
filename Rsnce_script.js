@@ -2080,7 +2080,15 @@ function closeFullPlayer() {
 
 // one click on the footer opens the full-screen view (buttons and sliders still work as usual)
 footerPlayer.addEventListener("click", function (e) {
-    if (e.target.closest("button, input, a")) return;
+    // The play button swaps its icon while this same click is still travelling up
+    // to the footer, so by now e.target is an icon that is no longer in the page
+    // and closest() cannot find its button. composedPath() is the path recorded
+    // when the click happened, so it still contains the button -> we stop there.
+    const path = typeof e.composedPath === "function" ? e.composedPath() : [];
+    const onControl = path.some(function (node) {
+        return node.nodeType === 1 && node.matches && node.matches("button, input, a, label");
+    });
+    if (onControl) return;
     openFullPlayer();
 });
 
