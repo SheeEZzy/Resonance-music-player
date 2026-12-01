@@ -1319,16 +1319,13 @@ body.reduce-motion *::after {
    |----------------------------------------------------------------|
    
   \\\\\\\\\\\\\\ TABLET SCREEN SIZE RULES \\\\\\\\\\\\\\\*/
-@media (max-width: 1023px){
-    :root { --right-sidebar-w: 0px; --left-sidebar-w: 76px; }
 
-    /* plans no longer force a tall fixed height on small screens, but all the
-       cards still share one row height so they line up with each other */
-    .plans { height: auto; align-items: stretch; grid-auto-rows: 1fr; }
-    .themes { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-    #volume-bar { width: 70px; }
-
-    /* tablet: the left sidebar is narrow, so only the icons are shown */
+/* Tablet: the left sidebar is narrow, so only the icons are shown. This covers
+   every tablet width (a 1024px iPad in landscape included) and stops before
+   the desktop layout, which shows the labels again. Phones keep their labels
+   (see the phone block below, which comes last and wins). */
+@media (max-width: 1180px){
+    :root { --left-sidebar-w: 76px; }
     .left-sidebar { padding: 6px; }
     .left-sidebar a h4 {
         display: flex;
@@ -1339,6 +1336,16 @@ body.reduce-motion *::after {
     }
     .left-sidebar a h4 span { display: none; }
     .left-sidebar a:hover h4 { transform: none; }   /* no sideways nudge in a 76px bar */
+}
+
+@media (max-width: 1023px){
+    :root { --right-sidebar-w: 0px; }
+
+    /* plans no longer force a tall fixed height on small screens, but all the
+       cards still share one row height so they line up with each other */
+    .plans { height: auto; align-items: stretch; grid-auto-rows: 1fr; }
+    .themes { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+    #volume-bar { width: 70px; }
 
     /* shuffle and repeat are only in the full-screen player on phones and tablets */
     footer.player #shuffle-btn,

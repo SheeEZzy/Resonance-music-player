@@ -2128,7 +2128,6 @@ let songsSinceAd = 0;      // songs played since the last ad
 let adIndex = 0;           // which ad plays next (they take turns)
 let adPlaying = false;
 let afterAd = null;        // what to do after the ad (start the waiting song)
-let adOpenedFullScreen = false;
 
 const playerImg = document.getElementById("player-img");
 
@@ -2176,12 +2175,6 @@ function playAd(done) {
     showAdInFooter(ad);
     loadLyrics(null);                              // no lyrics while the ad plays
 
-    // on tablets and phones the ad opens in full screen
-    if (tablet.matches && !fullPlayer.classList.contains("open")) {
-        adOpenedFullScreen = true;
-        openFullPlayer();
-    }
-
     adVideo.volume = player.volume;
     adVideo.muted = player.muted;
     adVideo.play().catch(endAd);                   // if the browser blocks it, carry on
@@ -2201,11 +2194,6 @@ function endAd() {
     adSkip.hidden = true;
     rightSidebar.classList.remove("ad-active");
     fullPlayer.classList.remove("ad-active");
-
-    if (adOpenedFullScreen) {                      // closes the full screen the ad opened
-        adOpenedFullScreen = false;
-        closeFullPlayer();
-    }
 
     const next = afterAd;
     afterAd = null;
