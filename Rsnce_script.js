@@ -416,8 +416,6 @@ applySidebar();   // at the start it is hidden
 // the lyrics of every song (shown in the right sidebar)
 const lyricsBox = document.getElementById("lyrics-box");
 
-//{ time: 0,  text: " ", romaji: " ", en: " "},
-
 const lyricsData = {
     "AllForOne.mp3": [
         { time: 9.3,  text: "Ooh" },
@@ -2081,15 +2079,7 @@ function closeFullPlayer() {
 
 // one click on the footer opens the full-screen view (buttons and sliders still work as usual)
 footerPlayer.addEventListener("click", function (e) {
-    // The play button swaps its icon while this same click is still travelling up
-    // to the footer, so by now e.target is an icon that is no longer in the page
-    // and closest() cannot find its button. composedPath() is the path recorded
-    // when the click happened, so it still contains the button -> we stop there.
-    const path = typeof e.composedPath === "function" ? e.composedPath() : [];
-    const onControl = path.some(function (node) {
-        return node.nodeType === 1 && node.matches && node.matches("button, input, a, label");
-    });
-    if (onControl) return;
+    if (e.target.closest("button, input, a")) return;
     openFullPlayer();
 });
 
@@ -2129,6 +2119,7 @@ let songsSinceAd = 0;      // songs played since the last ad
 let adIndex = 0;           // which ad plays next (they take turns)
 let adPlaying = false;
 let afterAd = null;        // what to do after the ad (start the waiting song)
+let adOpenedFullScreen = false;
 
 const playerImg = document.getElementById("player-img");
 
@@ -2176,6 +2167,12 @@ function playAd(done) {
     showAdInFooter(ad);
     loadLyrics(null);                              // no lyrics while the ad plays
 
+    // on tablets and phones the ad opens in full screen
+    if (tablet.matches && !fullPlayer.classList.contains("open")) {
+        adOpenedFullScreen = true;
+        openFullPlayer();
+    }
+
     adVideo.volume = player.volume;
     adVideo.muted = player.muted;
     adVideo.play().catch(endAd);                   // if the browser blocks it, carry on
@@ -2195,6 +2192,11 @@ function endAd() {
     adSkip.hidden = true;
     rightSidebar.classList.remove("ad-active");
     fullPlayer.classList.remove("ad-active");
+
+    if (adOpenedFullScreen) {                      // closes the full screen the ad opened
+        adOpenedFullScreen = false;
+        closeFullPlayer();
+    }
 
     const next = afterAd;
     afterAd = null;
