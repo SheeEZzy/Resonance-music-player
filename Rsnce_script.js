@@ -2374,6 +2374,7 @@ const songThemes = {
     "UmapyoiLegend.mp3": "Song-theme_UmapyoiLegend.webp",
     "UnfinishedJourney.mp3": "Song-theme_UnfinishedJourney.webp",
     "TeamTomodachiCover.mp3": "Song-theme_TeamTomodachi.webp",
+    "Santa-san.mp3": "Song-theme_Santa-san.webp",
     
 };
 
