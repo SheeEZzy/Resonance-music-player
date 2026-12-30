@@ -1697,8 +1697,6 @@ body[data-site-theme="christmas"] {
     /* a bit transparent, so the song theme behind the lyrics shows through */
     background-color: color-mix(in srgb, var(--site-panel) 82%, transparent);
     border: 2px solid color-mix(in srgb, var(--site-accent) 80%, transparent);
-    -webkit-backdrop-filter: blur(2px);
-    backdrop-filter: blur(2px);
 }
 .full-player .fs-close:hover { color: var(--site-accent); }
 .full-player #play-btn { background: var(--site-accent); color: #fff; }
