@@ -893,7 +893,10 @@ footer.player { cursor: pointer; }           /* hints that the bar can be clicke
     flex-direction: column;
     box-sizing: border-box;
     padding: 12px 24px calc(16px + env(safe-area-inset-bottom, 0px));
-    background: #000 linear-gradient(to bottom, rgba(1, 1, 255, 0.356), black);
+    /* background follows the selected site theme (see SITE THEMES at the end) */
+    background:
+        linear-gradient(to bottom, color-mix(in srgb, var(--site-color) 55%, transparent), #000),
+        #000;
 }
 .full-player.open { display: flex; }
 
@@ -1127,10 +1130,13 @@ footer.player { cursor: pointer; }           /* hints that the bar can be clicke
    FULL-SCREEN PLAYER TINTED WITH THE SONG'S MAIN COLOUR
    (used when the song has no theme picture)
    --------------------------------------------------------- */
+/* the song colour is a soft glow on top of the site theme colour,
+   so the full-screen player always follows the selected theme */
 .full-player.song-color:not(.has-song-theme) {
     background:
-        linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.92)),
-        radial-gradient(circle at 50% 0%, var(--fs-color, #0b1020) 0%, #05070c 72%),
+        linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.88)),
+        radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--fs-color, #0b1020) 42%, transparent) 0%, transparent 68%),
+        linear-gradient(to bottom, color-mix(in srgb, var(--site-color) 55%, transparent), #000),
         #000;
 }
 
@@ -1567,7 +1573,6 @@ body.reduce-motion *::after {
     .player .progress-row span { min-width: 30px; font-size: 11px; }
 
     /* ---------- FULL-SCREEN PLAYER / ADS ---------- */
-    .full-player { background: #000; }
     /* no scrollbar, so the image is centred on the middle of the screen */
     .full-player { scrollbar-width: none; }
     .full-player::-webkit-scrollbar { display: none; }
@@ -1586,8 +1591,9 @@ body.reduce-motion *::after {
     /* the song's main colour fills the screen behind the image, so no plain black */
     .full-player.song-color:not(.has-song-theme) {
         background:
-            linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.82)),
-            radial-gradient(circle at 50% 30%, var(--fs-color, #0b1020) 0%, #070a10 100%),
+            linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.8)),
+            radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--fs-color, #0b1020) 42%, transparent) 0%, transparent 70%),
+            linear-gradient(to bottom, color-mix(in srgb, var(--site-color) 55%, transparent), #000),
             #000;
     }
     .full-player.ad-active .fs-top { min-height: 0; justify-content: flex-start; }
@@ -1613,9 +1619,13 @@ body.reduce-motion *::after {
          --site-accent : brighter theme color. Used for the footer top border,
                          Queue / Recently Played borders, and Premium buttons
                          and borders.
-         --site-panel  : dark theme color. Used for the footer background and
-                         the Queue / Recently Played box backgrounds.
+         --site-panel  : dark theme color. Used for the footer background,
+                         the Queue / Recently Played box backgrounds and the
+                         full-screen player lyrics box.
          The footer top border and its sound wave use --site-accent.
+         The full-screen player background uses --site-color (fading into
+         black), and its lyrics box border, Play button and sliders use
+         --site-accent.
 
     3. The smooth color change speed is set once in the "body { transition }"
        rule below. 1.6s = slow mix. Use a smaller number for a faster change.
@@ -1670,6 +1680,28 @@ body[data-site-theme="christmas"] {
 .plan-student, .plan-premium { border-color: var(--site-accent); }
 .plan-btn { background: var(--site-accent); }
 .plan-btn:hover { background: color-mix(in srgb, var(--site-accent) 78%, white); }
+
+/* Full-screen player: background, lyrics box and controls follow the theme */
+.full-player {
+    background:
+        linear-gradient(to bottom, color-mix(in srgb, var(--site-color) 55%, transparent), #000),
+        #000;
+}
+.full-player.ad-active { background: #000; }   /* adverts stay on plain black */
+.full-player .fs-lyrics {
+    background-color: var(--site-panel);
+    border: 2px solid var(--site-accent);
+}
+.full-player .fs-close:hover { color: var(--site-accent); }
+.full-player #play-btn { background: var(--site-accent); color: #fff; }
+.full-player .controls button.active { color: var(--site-accent); }
+.full-player #seek-bar {
+    background: linear-gradient(to right, var(--site-accent) var(--progress), #4d4d4d var(--progress));
+}
+.full-player #seek-bar:hover {
+    background: linear-gradient(to right, color-mix(in srgb, var(--site-accent) 78%, white) var(--progress), #4d4d4d var(--progress));
+}
+.full-player .tr-btn.active { background: var(--site-accent); }
 
 /* ---------- Home page background picture (fades between themes) ---------- */
 /* The box takes no space in the page, so the page still scrolls normally.

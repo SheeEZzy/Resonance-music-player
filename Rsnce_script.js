@@ -31,9 +31,9 @@ const SITE_THEMES = {
         siteBg: "Default_SiteTheme_Bg.webp"    // if none, use "Default_SiteTheme_Bg.webp"
     },
     christmas: {
-        logo: "Resonance.Logo.webp",
-        cover: "Placeholder_cover.webp",
-        siteBg: "Christmas_theme.webp"
+        logo: "Christmas_Logo.webp",
+        cover: "Christmas_Placeholder_Cover.webp",
+        siteBg: "Christmas_theme_Bg.webp"
     }
 };
 
@@ -2732,15 +2732,29 @@ let waveWatchUntil = 0;    // keeps drawing the resting border while the theme c
 let waveAudioCtx = null;
 let waveAnalyser = null;
 let waveFreq = null;
+let waveSyncTimer = 0;
 
 function refreshWaveColors(animate) {
     if (!playerWave) return;
     const accent = getComputedStyle(document.body).getPropertyValue("--site-accent").trim();
     waveColor = accent || WAVE_FALLBACK_COLOR;
     waveColorChecked = performance.now();
-    if (animate && !wavePlaying && !waveSettling) {
-        waveWatchUntil = performance.now() + 1750;   // follows the 1.6s theme fade
-        if (!waveRaf) waveRaf = requestAnimationFrame(drawWave);
+    if (animate) {
+        // follow the theme color while it fades (the fade takes 1.6s)
+        if (!wavePlaying && !waveSettling) {
+            waveWatchUntil = Math.max(waveWatchUntil, performance.now() + 1750);
+            if (!waveRaf) waveRaf = requestAnimationFrame(drawWave);
+        }
+        // the color can still be mid-fade when the page is in a background tab,
+        // so paint once more when the fade must be finished
+        clearTimeout(waveSyncTimer);
+        waveSyncTimer = setTimeout(function () {
+            refreshWaveColors();
+            if (!wavePlaying && !waveSettling) {
+                waveBars = [];
+                paintWave();
+            }
+        }, 1800);
     }
 }
 
@@ -2923,10 +2937,13 @@ player.addEventListener("play", startWave);
 player.addEventListener("pause", stopWave);
 player.addEventListener("ended", stopWave);
 
-// draw the resting dashed border at the start and after the window is resized
-refreshWaveColors();
-waveWatchUntil = performance.now() + 300;
-if (!waveRaf && waveCtx) waveRaf = requestAnimationFrame(drawWave);
+// draw the resting dashed border at the start and after the window is resized.
+// At the start the page fades from the default colors to the startup theme,
+// so the wave watches that fade and paints again when the fade ends.
+refreshWaveColors(true);
+document.body.addEventListener("transitionend", function (e) {
+    if (e.propertyName === "--site-accent") refreshWaveColors(true);
+});
 window.addEventListener("resize", function () {
     if (!wavePlaying && !waveSettling) {
         refreshWaveColors();
