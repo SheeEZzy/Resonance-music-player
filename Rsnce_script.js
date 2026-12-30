@@ -7,6 +7,24 @@ App name: Resonance*/
 const player = document.getElementById("player");
 const playBtn = document.getElementById("play-btn");
 
+// |=-=-=-=-=-=-=-=-=- MEDIA FILES (mp3 / mp4) =-=-=-=-=-=-=-=-=-|
+// Leave "" to load the mp3 and mp4 files from this same folder.
+// To keep them on another host, upload all mp3 and mp4 files there, then
+// put that folder's address here, with a / at the end. Example:
+// const MEDIA_BASE = "https://pub-xxxxxxxx.r2.dev/";
+// Song covers, logos and theme images always stay in this folder.
+const MEDIA_BASE = "";
+
+// adds the media folder in front of an mp3 or mp4 file name
+function mediaUrl(file) {
+    if (!file) return file;
+    if (/^(https?:|blob:|data:|\/\/|\/)/i.test(file)) return file; // already a full address
+    return MEDIA_BASE + file;
+}
+
+// the visualizer reads the sound, so the audio needs CORS when it comes from another host
+if (MEDIA_BASE) player.crossOrigin = "anonymous";
+
 // |=-=-=-=-=-=-=-=-=- SETTINGS STORAGE =-=-=-=-=-=-=-=-=-|
 // Every switch on the Settings page is saved in the browser.
 const SETTINGS_KEY = "rsnce-settings";
@@ -1950,7 +1968,7 @@ function loadVideo(src) {
         setVideoMode(false);
         return;
     }
-    npVideo.src = src;
+    npVideo.src = mediaUrl(src);
     mvToggle.hidden = false;
     setVideoMode(showVideo);                 // keeps video mode if you were already watching
 }
@@ -2274,7 +2292,7 @@ function playAd(done) {
 
     const ad = adVideos[adIndex];
     adIndex = (adIndex + 1) % adVideos.length;
-    adVideo.src = ad.src;
+    adVideo.src = mediaUrl(ad.src);
     showAdInFooter(ad);
     loadLyrics(null);                              // no lyrics while the ad plays
 
@@ -2640,7 +2658,7 @@ function startSong(index) {
     currentindex = index;
     const card = songlist[index];
 
-    player.src = card.dataset.src;
+    player.src = mediaUrl(card.dataset.src);
     player.play();
     setPlayIcon(true);
 
