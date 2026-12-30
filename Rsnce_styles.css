@@ -965,6 +965,10 @@ footer.player { cursor: pointer; }           /* hints that the bar can be clicke
     padding: 8px 16px;
 }
 .fs-lyrics .lyric-line { font-size: clamp(22px, 3vw, 36px); }
+/* light text in full screen, so the lyrics stay readable on every site theme */
+.fs-lyrics .lyric-line { color: rgba(255, 255, 255, 0.62); }
+.fs-lyrics .lyric-line.active { color: #fff; }
+.fs-lyrics .side-empty { color: rgba(255, 255, 255, 0.65); }
 
 /* CONTROLS */
 .fs-controls { flex: none; padding-top: 12px; }
@@ -1621,7 +1625,8 @@ body.reduce-motion *::after {
                          and borders.
          --site-panel  : dark theme color. Used for the footer background,
                          the Queue / Recently Played box backgrounds and the
-                         full-screen player lyrics box.
+                         full-screen player lyrics box (shown translucent, so
+                         the song theme behind it stays visible).
          The footer top border and its sound wave use --site-accent.
          The full-screen player background uses --site-color (fading into
          black), and its lyrics box border, Play button and sliders use
@@ -1689,8 +1694,11 @@ body[data-site-theme="christmas"] {
 }
 .full-player.ad-active { background: #000; }   /* adverts stay on plain black */
 .full-player .fs-lyrics {
-    background-color: var(--site-panel);
-    border: 2px solid var(--site-accent);
+    /* translucent, so the song theme behind the lyrics stays visible */
+    background-color: color-mix(in srgb, var(--site-panel) 45%, transparent);
+    border: 2px solid color-mix(in srgb, var(--site-accent) 80%, transparent);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
 }
 .full-player .fs-close:hover { color: var(--site-accent); }
 .full-player #play-btn { background: var(--site-accent); color: #fff; }
