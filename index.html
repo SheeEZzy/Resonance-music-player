@@ -20,7 +20,7 @@ App name: Resonance-->
         <meta property="og:type" content="website">
         <meta property="og:title" content="Resonance - BSIT-1A project">
         <meta property="og:description" content="&#160;">
-        <meta property="og:image" content="https://sheeezzy.github.io/Resonance-music-player/Resonance.Logo.png">
+        <meta property="og:image" content="https://sheeezzy.github.io/Resonance-music-player/Resonance.Logo.webp">
         <meta name="twitter:card" content="summary">
         <meta name="twitter:title" content="Resonance - BSIT-1A project">
         <meta name="twitter:description" content="&#160;">
@@ -118,7 +118,7 @@ App name: Resonance-->
     </head>           
     
     
-    <body>
+    <body data-site-theme="default">
     
     <!-- SKELETON LOADING SCREEN: a grey copy of the page, shown until everything is ready -->
     <div id="boot" data-skel="home" aria-hidden="true">
@@ -215,7 +215,13 @@ App name: Resonance-->
 
     <!-- |=-=-=-=-=-=-=-=-= MAIN CONTENT =-=-=-=-=-=-=-=-=-=-=-=-=| -->
         <div class="main-content"> <!--parent container-->
-            
+
+            <!-- Site theme background picture (two layers so themes can fade into each other) -->
+            <div class="site-theme-bg" aria-hidden="true">
+                <div class="site-theme-layer"></div>
+                <div class="site-theme-layer"></div>
+            </div>
+
             <!-- |--------------- HOME PAGE ----------------| -->
             <section class="view" id="view-home">
                 <img class="home-logo" src="Resonance.Logo2.png" alt="Resonance logo">
@@ -227,10 +233,10 @@ App name: Resonance-->
                 
                 <!-- ---------THEMES ---------
                     There are TWO separate theme areas:
-                    1. site-theme  -> the look of the whole website (only a preview, "coming soon")
+                    1. site-theme  -> the look of the whole website (Default and Christmas work now)
                     2. song-theme  -> background pictures for the FULL-SCREEN PLAYER only -->
 
-                <h3 class="themes-title">Try out our Custom themes! <span class="pill">Coming Soon on Arbiter+</span></h3>
+                <h3 class="themes-title">Try out our Custom themes! <span class="pill">Arbiter+ Beta</span></h3>
                 <p class="themes-note" id="themes-note"></p>
 
                 <div class="themes-lock" id="themes-lock" hidden>
@@ -240,23 +246,23 @@ App name: Resonance-->
                 </div>
                 
                 <div class="themes">
-                    <div class="theme">
+                    <button type="button" class="theme is-active" data-site-theme="default" aria-pressed="true">
                         <h4>Default</h4>
-                        <img loading="lazy" decoding="async" src="Original_Theme.webp">
-                    </div>
+                        <img loading="lazy" decoding="async" src="Original_Theme.webp" alt="Default theme preview">
+                    </button>
+
+                    <button type="button" class="theme" data-site-theme="christmas" aria-pressed="false">
+                        <h4>Christmas</h4>
+                        <img loading="lazy" decoding="async" src="Christmas_theme.webp" alt="Christmas theme preview">
+                    </button>
 
                     <div class="theme">
-                        <h4>Custom Theme 1</h4>
-                        <img loading="lazy" decoding="async" src="Default_theme1.png">
-                    </div>
-
-                    <div class="theme">
-                        <h4>Custom Theme 2</h4>
+                        <h4>Coming Soon</h4>
                         <img loading="lazy" decoding="async" src="Default_theme2.png">
                     </div>
 
                     <div class="theme">
-                        <h4>Custom Theme 3</h4>
+                        <h4>Coming Soon</h4>
                         <img loading="lazy" decoding="async" src="Default_theme3.webp">
                     </div>
                 </div>
@@ -847,7 +853,7 @@ App name: Resonance-->
                 <div class="set-group about">
                     <h3>About Resonance</h3>
                     <img class="about-logo" src="Resonance.Logo.webp" alt="Resonance logo">
-                    <p class="about-version">Version 1.0 &middot; BSIT-1A extended project</p>
+                    <p class="about-version">Version 1.1.0 &middot; BSIT-1A extended project</p>
                     <p class="about-text">Resonance is a Spotify-inspired music player built with plain HTML, CSS and JavaScript. <br><br> 
                         The Blue-Black colors, the terms "Resonator(the User)", "Frequencies", etc., and even our Logo are
                         inspired by the recent story-rich, open-world action RPG "Wuthering Waves" </p>
@@ -876,7 +882,7 @@ App name: Resonance-->
 
         <!--Switching between Song image / music video-->
         <div class="np-media">
-            <img class="now-playing-img" id="np-img" src="Default_img.webp" alt="Testsong">
+            <img class="now-playing-img" id="np-img" src="Placeholder_cover.webp" alt="Testsong">
             <video id="np-video" class="np-video" muted playsinline preload="metadata" hidden></video>
             <button id="mv-toggle" class="mv-toggle" aria-label="Show music video" title="Show music video" hidden>
                 <i class="bi bi-camera-video-fill"></i>
@@ -903,12 +909,12 @@ App name: Resonance-->
             <div id="lyrics-box"></div>
         </div>
 
-        <div class="side-section side-panel">
+        <div class="side-section side-panel side-queue">
             <h3>Queue</h3>
             <div id="queue-list"></div>
         </div>
 
-        <div class="side-section side-panel">
+        <div class="side-section side-panel side-recent">
             <h3>Recently Played</h3>
             <div id="recent-list"></div>
         </div>
@@ -916,7 +922,9 @@ App name: Resonance-->
                     
     <!-- |=-=-=-=-=-=-=- FOOTER/PLAYER =-=-=-=-=-=-=-=| -->
         <footer class="player">
-            <img class="Song-img" id="player-img" src="Default_img.webp" alt="Testsong">
+            <!-- audio spectrum wave: replaces the top border while a song plays -->
+            <canvas id="player-wave" class="player-wave" aria-hidden="true"></canvas>
+            <img class="Song-img" id="player-img" src="Placeholder_cover.webp" alt="Testsong">
             <audio id="player" preload="none"></audio>
 
             <!--music info: song title & artist-->

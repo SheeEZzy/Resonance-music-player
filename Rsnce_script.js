@@ -18,6 +18,109 @@ function saveSettings() {
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
 }
 
+// |=-=-=-=-=-=-=-=-=-=-=-=- SITE THEMES =-=-=-=-=-=-=-=-=-=-=-=-=|
+// The Home page theme buttons (Default, Christmas) change the look of
+// the whole site. Their colors are in Rsnce_styles.css, under "SITE THEMES".
+
+// The name ("default", "christmas") must match data-site-theme on the
+// <button> in index.html.
+const SITE_THEMES = {
+    default: {
+        logo: "Resonance.Logo.webp",           // if none, use "Resonance.Logo.webp"
+        cover: "Placeholder_cover.webp",       // if none, use "Placeholder_cover.webp"
+        siteBg: "Default_SiteTheme_Bg.webp"    // if none, use "Default_SiteTheme_Bg.webp"
+    },
+    christmas: {
+        logo: "Resonance.Logo.webp",
+        cover: "Placeholder_cover.webp",
+        siteBg: "Christmas_theme.webp"
+    }
+};
+
+// used when a theme leaves a file name empty
+const SITE_THEME_FALLBACK = {
+    logo: "Resonance.Logo.webp",
+    cover: "Placeholder_cover.webp",
+    siteBg: "Default_SiteTheme_Bg.webp"
+};
+
+// |=-=-=-=-=-=-=-=-=- STARTUP SITE THEME =-=-=-=-=-=-=-=-=-|
+// CHOOSE THE THEME THAT OPENS WHEN THE SITE STARTS.
+// Type any name from SITE_THEMES above, for example "christmas".
+// Type "default" to go back to the original theme.
+const STARTUP_SITE_THEME = "christmas";
+
+let currentSiteTheme = "christmas";
+
+// the logo, cover and background picture of a theme (with the fallback files)
+function siteTheme(name) {
+    name = name || currentSiteTheme;
+    const data = SITE_THEMES[name] || SITE_THEMES.default || {};
+    return {
+        logo: data.logo || SITE_THEME_FALLBACK.logo,
+        cover: data.cover || SITE_THEME_FALLBACK.cover,
+        siteBg: data.siteBg || SITE_THEME_FALLBACK.siteBg
+    };
+}
+
+// the Home page background picture fades between two layers
+const themeBgLayers = document.querySelectorAll(".site-theme-layer");
+let activeThemeBg = 0;
+
+function setSiteThemeBg(url, instant) {
+    if (!themeBgLayers.length) return;
+    const current = themeBgLayers[activeThemeBg];
+    const next = themeBgLayers[1 - activeThemeBg];
+    next.style.backgroundImage =
+        'linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.75)), url("' + url + '")';
+    if (!instant) void next.offsetWidth;   // lets the browser see the new picture before the fade
+    next.classList.add("is-active");
+    current.classList.remove("is-active");
+    activeThemeBg = 1 - activeThemeBg;
+}
+
+function setSiteTheme(name, instant) {
+    const themeName = SITE_THEMES[name] ? name : "default";
+    const data = siteTheme(themeName);
+    currentSiteTheme = themeName;
+
+    // 1) colors: Rsnce_styles.css uses body[data-site-theme="..."]
+    document.body.dataset.siteTheme = themeName;
+
+    // 2) logo (top bar + About page)
+    document.querySelectorAll(".heading .logo, .about-logo").forEach(function (img) {
+        img.src = data.logo;
+    });
+
+    // 3) placeholder cover: only when no song is loaded, so a song keeps its own cover
+    if (!player.src) {
+        document.getElementById("np-img").src = data.cover;
+        document.getElementById("player-img").src = data.cover;
+    }
+
+    // 4) Home page background picture (slow fade between the old and new one)
+    setSiteThemeBg(data.siteBg, instant);
+
+    // 5) mark the chosen theme button
+    document.querySelectorAll(".theme[data-site-theme]").forEach(function (btn) {
+        const on = btn.dataset.siteTheme === themeName;
+        btn.classList.toggle("is-active", on);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+
+    // 6) keep the footer sound wave colors in step
+    if (!instant && typeof refreshWaveColors === "function") refreshWaveColors(true);
+}
+
+// clicking a theme button changes the site theme
+document.querySelectorAll(".theme[data-site-theme]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+        setSiteTheme(btn.dataset.siteTheme);
+    });
+});
+
+setSiteTheme(STARTUP_SITE_THEME, true);
+
 // |=-=-=-=-=-=-=-=-=- LEFT SIDEBAR =-=-=-=-=-=-=-=-=-|
 // The left menu: moving between pages (Home, Library, Premium)
 // and the "New playlist" button.
@@ -160,7 +263,7 @@ function renderPlaylists() {
         card.className = "card";
         card.dataset.category = "playlists";
         card.innerHTML = '<img alt=""><p class="card-title"></p><p class="card-sub"></p>';
-        card.querySelector("img").src = first >= 0 ? songlist[first].dataset.img : "Default_img.webp";
+        card.querySelector("img").src = first >= 0 ? songlist[first].dataset.img : siteTheme().cover;
         card.querySelector(".card-title").textContent = pl.name;
         card.querySelector(".card-sub").textContent = countText(pl.songs.length);
         card.addEventListener("click", function () { openPlaylist(i); });
@@ -2077,9 +2180,17 @@ function closeFullPlayer() {
     requestAnimationFrame(refreshMarquees);
 }
 
-// one click on the footer opens the full-screen view (buttons and sliders still work as usual)
+// one click on the blank space of the footer opens the full-screen view.
+// Clicks on a button, slider or link must do only that control's job.
+// The click path is read at once, because some buttons (like Play) change
+// their icon during the click and then the clicked icon is no longer in the page.
 footerPlayer.addEventListener("click", function (e) {
-    if (e.target.closest("button, input, a")) return;
+    const clickPath = e.composedPath ? e.composedPath() : [];
+    const onControl = clickPath.some(function (el) {
+        return el && el !== footerPlayer && el.matches &&
+            el.matches("button, input, a, label, select, textarea");
+    }) || (e.target.closest && e.target.closest("button, input, a, label, select, textarea"));
+    if (onControl) return;
     openFullPlayer();
 });
 
@@ -2262,32 +2373,22 @@ function applySettings() {
         "You are currently on the " + (PLAN_NAMES[currentPlan] || PLAN_NAMES.free) + " plan.";
 }
 
-// ---- the Home page theme previews are locked below Arbiter+ ----
+// ---- Home page site themes ----
+// Site themes are in beta and open to everyone, so the old Arbiter+ lock
+// stays hidden and the theme buttons always work (see SITE THEMES above).
 const themesGrid = document.querySelector(".themes");
 const themesLock = document.getElementById("themes-lock");
 const themesNote = document.getElementById("themes-note");
 
 function updateThemeGate() {
     if (!themesGrid) return;
-    const locked = currentPlan !== "premium";
-    themesGrid.classList.toggle("locked", locked);
-    themesLock.hidden = !locked;
-    themesNote.textContent = locked
-        ? "Arbiter+ members can use themes on tablet and desktop."
-        : "Themes are unlocked for your Arbiter+ account on tablet and desktop.";
+    themesGrid.classList.remove("locked");
+    if (themesLock) themesLock.hidden = true;
+    if (themesNote) {
+        themesNote.textContent = "Upgrade your listening experience with Themes! Available on Arbiter+ and more are coming soon!";
+    }
 }
-
-if (themesGrid) {
-    document.getElementById("themes-lock-btn").addEventListener("click", function () {
-        showView("premium");
-        history.replaceState(null, "", "#premium");
-    });
-    themesGrid.querySelectorAll(".theme").forEach(function (card) {
-        card.addEventListener("click", function () {
-            if (currentPlan !== "premium") showView("premium");
-        });
-    });
-}
+updateThemeGate();
 
 // the gear in the top bar opens this page
 document.getElementById("settings-btn").addEventListener("click", function () {
@@ -2599,3 +2700,237 @@ function playsong(index) {
     songsSinceAd++;
     startSong(index);
 }
+
+// |=-=-=-=-=-=-=-=-= FOOTER AUDIO SPECTRUM VISUALIZER =-=-=-=-=-=-=-=|
+// The footer top border and the wave are drawn on the same canvas, using
+// the same dash width and gap. So every wave bar sits exactly on a dash of
+// the border and is exactly as wide as that dash.
+// While a song plays, bars grow from the middle of that dashed line.
+// The bars follow the real song beats (Web Audio), with a small extra
+// wobble so the wave is close to the beat but not an exact copy.
+// When the song pauses, the bars shrink back into the dashed border.
+// The wave and border color is --site-accent (the selected theme color).
+const playerFooter = document.querySelector("footer.player");
+const playerWave = document.getElementById("player-wave");
+const waveCtx = playerWave ? playerWave.getContext("2d") : null;
+const WAVE_FALLBACK_COLOR = "#3d7bff";
+const WAVE_BAR_W = 3;      // same size as one dash of the border
+const WAVE_GAP = 3;
+const WAVE_EDGE = 16;      // the border corners stay as the plain dashed border
+const WAVE_REST_H = 2;     // a bar at rest is a 2px dash, like the border
+const WAVE_SETTLE_MS = 320;  // time for the bars to shrink on pause
+const WAVE_RADIUS = 15;    // footer top corner roundness (same as the footer border-radius)
+
+let waveColor = WAVE_FALLBACK_COLOR;
+let waveColorChecked = 0;
+let waveRaf = 0;
+let waveBars = [];
+let wavePlaying = false;
+let waveSettling = false;
+let waveSettleAt = 0;
+let waveWatchUntil = 0;    // keeps drawing the resting border while the theme color fades
+let waveAudioCtx = null;
+let waveAnalyser = null;
+let waveFreq = null;
+
+function refreshWaveColors(animate) {
+    if (!playerWave) return;
+    const accent = getComputedStyle(document.body).getPropertyValue("--site-accent").trim();
+    waveColor = accent || WAVE_FALLBACK_COLOR;
+    waveColorChecked = performance.now();
+    if (animate && !wavePlaying && !waveSettling) {
+        waveWatchUntil = performance.now() + 1750;   // follows the 1.6s theme fade
+        if (!waveRaf) waveRaf = requestAnimationFrame(drawWave);
+    }
+}
+
+// connect the audio element to an analyser so we can read the beats.
+// IMPORTANT: Web Audio only sends sound out while its audio context is
+// running, and a browser lets it start only inside a real click / tap / key
+// press. So we start it on the first click (see unlockWaveAudio below),
+// before the song asks to play. On file:// pages Web Audio can silence the
+// song, so it is skipped there and the made-up wave is used instead.
+function setupWaveAudio() {
+    if (waveAnalyser) return true;
+    if (location.protocol === "file:") return false;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return false;
+    try {
+        waveAudioCtx = new Ctx();
+        const source = waveAudioCtx.createMediaElementSource(player);
+        waveAnalyser = waveAudioCtx.createAnalyser();
+        waveAnalyser.fftSize = 256;
+        waveAnalyser.smoothingTimeConstant = 0.7;
+        waveFreq = new Uint8Array(waveAnalyser.frequencyBinCount);
+        source.connect(waveAnalyser);
+        waveAnalyser.connect(waveAudioCtx.destination);
+    } catch (e) {
+        waveAnalyser = null;      // fall back to the made-up wave below
+        return false;
+    }
+    return true;
+}
+
+// called on a real user click / tap / key press so the audio context is
+// allowed to run and the song keeps making sound
+function unlockWaveAudio() {
+    if (!setupWaveAudio()) return;
+    if (waveAudioCtx && waveAudioCtx.state !== "running") {
+        waveAudioCtx.resume().catch(function () {});
+    }
+}
+document.addEventListener("pointerdown", unlockWaveAudio, true);
+document.addEventListener("mousedown", unlockWaveAudio, true);
+document.addEventListener("touchstart", unlockWaveAudio, true);
+document.addEventListener("keydown", unlockWaveAudio, true);
+
+// Draw the dashed border and the wave bars together on one grid.
+// Every bar has the same width as one dash and sits on the same x position,
+// so a resting bar and a border dash are the same thing.
+function paintWave() {
+    if (!waveCtx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = playerWave.clientWidth;
+    const h = playerWave.clientHeight;
+    if (w < 2 || h < 2) return;
+    if (playerWave.width !== Math.round(w * dpr) || playerWave.height !== Math.round(h * dpr)) {
+        playerWave.width = Math.round(w * dpr);
+        playerWave.height = Math.round(h * dpr);
+    }
+    waveCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    waveCtx.clearRect(0, 0, w, h);
+
+    const step = WAVE_BAR_W + WAVE_GAP;
+    const count = Math.max(8, Math.ceil(w / step));
+    const mid = h / 2;
+    const maxHalf = mid - 3;
+    const top = mid - WAVE_REST_H / 2;   // top edge of the dashed border line
+
+    // round the two top corners, like the footer's border-radius
+    waveCtx.save();
+    waveCtx.beginPath();
+    waveCtx.moveTo(0, h);
+    waveCtx.lineTo(0, top + WAVE_RADIUS);
+    waveCtx.arcTo(0, top, WAVE_RADIUS, top, WAVE_RADIUS);
+    waveCtx.lineTo(w - WAVE_RADIUS, top);
+    waveCtx.arcTo(w, top, w, top + WAVE_RADIUS, WAVE_RADIUS);
+    waveCtx.lineTo(w, h);
+    waveCtx.closePath();
+    waveCtx.clip();
+
+    waveCtx.fillStyle = waveColor;
+    for (let i = 0; i < count; i++) {
+        const x = i * step;
+        // the dashes near the two ends stay still, like the plain border edge
+        const isEdge = x < WAVE_EDGE || x + WAVE_BAR_W > w - WAVE_EDGE;
+        const amp = isEdge ? 0 : (waveBars[i] || 0);
+        const half = WAVE_REST_H / 2 + amp * maxHalf;
+        waveCtx.fillRect(x, mid - half, WAVE_BAR_W, half * 2);
+    }
+    waveCtx.restore();
+}
+
+function drawWave(now) {
+    waveRaf = 0;
+    if (!waveCtx) return;
+    if (now - waveColorChecked > 100) refreshWaveColors();
+
+    const w = playerWave.clientWidth;
+    const h = playerWave.clientHeight;
+    if (w < 2 || h < 2) { waveRaf = requestAnimationFrame(drawWave); return; }
+    const step = WAVE_BAR_W + WAVE_GAP;
+    const count = Math.max(8, Math.ceil(w / step));
+    while (waveBars.length < count) waveBars.push(0);
+    if (waveBars.length > count) waveBars.length = count;
+
+    const t = now / 1000;
+    if (wavePlaying) {
+        let data = null;
+        if (waveAnalyser && waveFreq) {
+            waveAnalyser.getByteFrequencyData(waveFreq);
+            data = waveFreq;
+        }
+        const targets = [];
+        for (let i = 0; i < count; i++) {
+            const p = i / (count - 1);
+            let target;
+            if (data) {
+                // low sounds on the left, high sounds on the right
+                const bin = Math.min(data.length - 1, Math.floor(Math.pow(p, 1.45) * data.length * 0.72));
+                target = Math.min(1, (data[bin] / 255) * 1.45);
+            } else {
+                target = 0.35 + 0.3 * Math.sin(p * 7 - t * 2.2) + 0.18 * Math.sin(p * 17 + t * 3.4);
+                target = Math.max(0.05, target);
+            }
+            // small wobble so the wave is close to the beat, not an exact copy
+            target += 0.055 * Math.sin(t * 3.1 + i * 0.83) + 0.03 * Math.sin(t * 7.3 - i * 1.7);
+            targets.push(Math.max(0.04, Math.min(1, target)));
+        }
+        // soften the shape a little so the bars are not too jumpy
+        for (let i = 0; i < count; i++) {
+            const left = targets[Math.max(0, i - 1)];
+            const right = targets[Math.min(count - 1, i + 1)];
+            const target = targets[i] * 0.74 + (left + right) * 0.13;
+            const speed = target > waveBars[i] ? 0.55 : 0.18;   // fast rise, slow fall
+            waveBars[i] += (target - waveBars[i]) * speed;
+        }
+    } else if (waveSettling) {
+        const k = Math.min(1, (now - waveSettleAt) / WAVE_SETTLE_MS);
+        const left = 1 - k;
+        for (let i = 0; i < count; i++) waveBars[i] *= left > 0 ? (left * 0.72 + 0.28) : 0;
+        if (k >= 1) {                 // bars are now flat dashes, exactly like the border
+            waveSettling = false;
+            wavePlaying = false;
+            waveBars = [];
+            paintWave();
+            if (now < waveWatchUntil) waveRaf = requestAnimationFrame(drawWave);
+            return;
+        }
+    }
+
+    paintWave();
+    if (wavePlaying || waveSettling || now < waveWatchUntil) {
+        waveRaf = requestAnimationFrame(drawWave);
+    }
+}
+
+function startWave() {
+    if (!playerWave || !playerFooter) return;
+    playerFooter.classList.add("is-playing");
+    unlockWaveAudio();
+    wavePlaying = true;
+    waveSettling = false;
+    waveWatchUntil = 0;
+    refreshWaveColors();
+    if (!waveRaf) waveRaf = requestAnimationFrame(drawWave);
+}
+
+function stopWave() {
+    if (playerFooter) playerFooter.classList.remove("is-playing");
+    if (!wavePlaying) return;
+    wavePlaying = false;
+    if (waveRaf) {
+        // keep the loop running for a moment so the bars shrink into the border
+        waveSettling = true;
+        waveSettleAt = performance.now();
+    } else {
+        waveBars = [];
+        paintWave();
+    }
+}
+
+player.addEventListener("play", startWave);
+player.addEventListener("pause", stopWave);
+player.addEventListener("ended", stopWave);
+
+// draw the resting dashed border at the start and after the window is resized
+refreshWaveColors();
+waveWatchUntil = performance.now() + 300;
+if (!waveRaf && waveCtx) waveRaf = requestAnimationFrame(drawWave);
+window.addEventListener("resize", function () {
+    if (!wavePlaying && !waveSettling) {
+        refreshWaveColors();
+        waveWatchUntil = Math.max(waveWatchUntil, performance.now() + 120);
+        if (!waveRaf && waveCtx) waveRaf = requestAnimationFrame(drawWave);
+    }
+});
