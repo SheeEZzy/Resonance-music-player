@@ -167,11 +167,10 @@ adding default and custom themes*/
     transform: scale(1.04);
 }
 
-/* background image for the Home page only */
+/* the Home page shows the selected site theme picture.
+The picture is put in .site-theme-bg by the SITE THEMES section below. */
 .main-content.home-bg {
-    background:
-        linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.75)),   /* dark overlay so the text stays readable */
-        url("Home_Bg_img.webp") center / cover no-repeat;
+    background: none;
 }
 
 /* \\\\-- MAIN CONTENT: Library --\\\\
@@ -589,7 +588,7 @@ For the redirectory buttons -- ALL, Music, Podcasts, Playlists*/
 .player {
     grid-area: player;
     background-color: rgba(36, 40, 59, 0.54);
-    border-top: 2px solid rgba(0, 106, 255, 0.75);
+    border-top: 2px dashed transparent;   /* the dashed line is drawn by the footer wave canvas */
     border-radius: 15px;
     display:flex;
     align-items: center;
@@ -765,10 +764,10 @@ For the redirectory buttons -- ALL, Music, Podcasts, Playlists*/
 
 /*for the small icon on the right footer, to toggle the right sidebar */
 #now-playing-btn {    
-    background-color: rgb(0, 26, 42);
+    background-color: var(--site-accent);  /* follows the chosen site theme */
     flex:none;
     border: none;
-    color: #B3B3B3;
+    color: #fff;
     font-size: 20px;
     width: 36px;
     height: 36px;
@@ -894,7 +893,10 @@ footer.player { cursor: pointer; }           /* hints that the bar can be clicke
     flex-direction: column;
     box-sizing: border-box;
     padding: 12px 24px calc(16px + env(safe-area-inset-bottom, 0px));
-    background: #000 linear-gradient(to bottom, rgba(1, 1, 255, 0.356), black);
+    /* background follows the selected site theme (see SITE THEMES at the end) */
+    background:
+        linear-gradient(to bottom, color-mix(in srgb, var(--site-color) 55%, transparent), #000),
+        #000;
 }
 .full-player.open { display: flex; }
 
@@ -1128,10 +1130,13 @@ footer.player { cursor: pointer; }           /* hints that the bar can be clicke
    FULL-SCREEN PLAYER TINTED WITH THE SONG'S MAIN COLOUR
    (used when the song has no theme picture)
    --------------------------------------------------------- */
+/* the song colour is a soft glow on top of the site theme colour,
+   so the full-screen player always follows the selected theme */
 .full-player.song-color:not(.has-song-theme) {
     background:
-        linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.92)),
-        radial-gradient(circle at 50% 0%, var(--fs-color, #0b1020) 0%, #05070c 72%),
+        linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.88)),
+        radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--fs-color, #0b1020) 42%, transparent) 0%, transparent 68%),
+        linear-gradient(to bottom, color-mix(in srgb, var(--site-color) 55%, transparent), #000),
         #000;
 }
 
@@ -1498,6 +1503,7 @@ body.reduce-motion *::after {
     /* themes are a tablet/desktop feature, so nothing theme related shows here */
     .themes, .themes-lock, .themes-note, .themes-title { display: none; }
 
+
     /* ---------- LIBRARY ---------- */
     .content { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; }
     .card { padding: 10px; }
@@ -1567,7 +1573,6 @@ body.reduce-motion *::after {
     .player .progress-row span { min-width: 30px; font-size: 11px; }
 
     /* ---------- FULL-SCREEN PLAYER / ADS ---------- */
-    .full-player { background: #000; }
     /* no scrollbar, so the image is centred on the middle of the screen */
     .full-player { scrollbar-width: none; }
     .full-player::-webkit-scrollbar { display: none; }
@@ -1586,12 +1591,184 @@ body.reduce-motion *::after {
     /* the song's main colour fills the screen behind the image, so no plain black */
     .full-player.song-color:not(.has-song-theme) {
         background:
-            linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.82)),
-            radial-gradient(circle at 50% 30%, var(--fs-color, #0b1020) 0%, #070a10 100%),
+            linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.8)),
+            radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--fs-color, #0b1020) 42%, transparent) 0%, transparent 70%),
+            linear-gradient(to bottom, color-mix(in srgb, var(--site-color) 55%, transparent), #000),
             #000;
     }
     .full-player.ad-active .fs-top { min-height: 0; justify-content: flex-start; }
 
     .fs-info h2 { font-size: clamp(20px, 6vw, 28px); }
     .fs-lyrics { height: auto; min-height: 320px; }
+}
+
+
+/* ==========================================================================
+    SITE THEMES                                     (Home page > Themes area)
+   --------------------------------------------------------------------------
+    EASY EDIT GUIDE (no programming needed):
+
+    1. Each theme has its own block below: body[data-site-theme="..."].
+       The name ("default", "christmas") must match data-site-theme on the
+       theme button in index.html and the name in Rsnce_script.js
+       (SITE THEMES section).
+
+    2. Change only the hex colors (#0066ff, etc.) to change how a theme looks:
+         --site-color  : main theme color. Used for the Library and Premium
+                         page backgrounds (theme color fading into black).
+         --site-accent : brighter theme color. Used for the footer top border,
+                         Queue / Recently Played borders, and Premium buttons
+                         and borders.
+         --site-panel  : dark theme color. Used for the footer background,
+                         the Queue / Recently Played box backgrounds and the
+                         full-screen player lyrics box.
+         The footer top border and its sound wave use --site-accent.
+         The full-screen player background uses --site-color (fading into
+         black), and its lyrics box border, Play button and sliders use
+         --site-accent.
+
+    3. The smooth color change speed is set once in the "body { transition }"
+       rule below. 1.6s = slow mix. Use a smaller number for a faster change.
+
+    4. Logo, placeholder cover and Home page background pictures are NOT here.
+       They are in Rsnce_script.js, in the "SITE THEMES" section.
+   ========================================================================== */
+
+/* Makes the theme colors fade smoothly from the old theme to the new one */
+@property --site-color  { syntax: "<color>"; inherits: true; initial-value: #1a3bff; }
+@property --site-accent { syntax: "<color>"; inherits: true; initial-value: #3d7bff; }
+@property --site-panel  { syntax: "<color>"; inherits: true; initial-value: #0a1430; }
+body {
+    transition: --site-color 1.6s ease, --site-accent 1.6s ease, --site-panel 1.6s ease;
+}
+
+/* ---------- DEFAULT THEME (blue) ---------- */
+body[data-site-theme="default"] {
+    --site-color:  #1a3bff;
+    --site-accent: #3d7bff;
+    --site-panel:  #0a1430;
+}
+
+/* ---------- CHRISTMAS THEME (red, green and gold) ---------- */
+body[data-site-theme="christmas"] {
+    --site-color:  #c1121f;
+    --site-accent: #e63946;
+    --site-panel:  #2a0909;
+}
+
+/* ---------- Where the theme colors are used ---------- */
+
+/* Library and Premium page background: theme color fading into black */
+.main-content {
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--site-color) 42%, transparent), #000);
+}
+
+/* Footer (player bar): background and top border */
+.player {
+    position: relative;
+    background-color: var(--site-panel);
+    border-top: 2px dashed transparent;   /* the dashed line is drawn by the wave canvas so every bar lines up with a dash */
+}
+
+/* Lyrics, Queue and Recently Played boxes */
+.side-section, .side-queue, .side-recent {
+    background-color: var(--site-panel);
+    border-color: var(--site-accent);
+}
+
+/* Premium page buttons and borders */
+.plan-student, .plan-premium { border-color: var(--site-accent); }
+.plan-btn { background: var(--site-accent); }
+.plan-btn:hover { background: color-mix(in srgb, var(--site-accent) 78%, white); }
+
+/* Full-screen player: background, lyrics box and controls follow the theme */
+.full-player {
+    background:
+        linear-gradient(to bottom, color-mix(in srgb, var(--site-color) 55%, transparent), #000),
+        #000;
+}
+.full-player.ad-active { background: #000; }   /* adverts stay on plain black */
+.full-player .fs-lyrics {
+    background-color: var(--site-panel);
+    border: 2px solid var(--site-accent);
+}
+.full-player .fs-close:hover { color: var(--site-accent); }
+.full-player #play-btn { background: var(--site-accent); color: #fff; }
+.full-player .controls button.active { color: var(--site-accent); }
+.full-player #seek-bar {
+    background: linear-gradient(to right, var(--site-accent) var(--progress), #4d4d4d var(--progress));
+}
+.full-player #seek-bar:hover {
+    background: linear-gradient(to right, color-mix(in srgb, var(--site-accent) 78%, white) var(--progress), #4d4d4d var(--progress));
+}
+.full-player .tr-btn.active { background: var(--site-accent); }
+
+/* ---------- Home page background picture (fades between themes) ---------- */
+/* The box takes no space in the page, so the page still scrolls normally.
+   The picture layers are drawn inside it and stay on the visible part of
+   the Home page while it scrolls. */
+.site-theme-bg {
+    position: sticky;
+    top: 0;
+    height: 0;
+    margin: 0;
+    overflow: visible;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    z-index: 0;
+}
+.main-content.home-bg .site-theme-bg { opacity: 1; }
+.site-theme-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: calc(100vh - var(--heading-h) - var(--player-h) - 8px);
+    border-radius: 8px;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transition: opacity 1.6s ease;       /* slow mix between the old and new picture */
+}
+.site-theme-layer.is-active { opacity: 1; }
+.main-content > .view { position: relative; z-index: 1; }
+
+/* the clickable theme buttons (Default / Christmas) */
+button.theme {
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    width: 100%;
+    box-sizing: border-box;
+    border: 2px solid transparent;
+}
+button.theme:hover { border-color: color-mix(in srgb, var(--site-accent) 55%, transparent); }
+button.theme.is-active { border-color: var(--site-accent); }
+button.theme:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* ---------- Footer audio spectrum visualizer ---------- */
+/* The dashed top border and the wave bars are both drawn on the canvas,
+   using the same dash size and gap. So every bar starts from exactly one
+   dash of the border, and the edges stay as still dashes.
+   While a song plays, the bars grow from the middle of the dashed line.
+   When the song pauses, the bars shrink back into the dashed border. */
+.player-wave {
+    position: absolute;
+    left: 0;
+    top: -13px;
+    width: 100%;
+    height: 24px;
+    pointer-events: none;
+    z-index: 5;
+}
+
+/* On phones the page also has a bottom navigation bar, so the Home
+   background picture stops above it. */
+@media (max-width: 767px) {
+    .site-theme-layer {
+        height: calc(100vh - var(--heading-h) - var(--player-h) - var(--nav-h) - 8px);
+        height: calc(100dvh - var(--heading-h) - var(--player-h) - var(--nav-h) - 8px);
+    }
 }
